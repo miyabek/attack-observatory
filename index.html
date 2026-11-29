@@ -54,6 +54,15 @@
   .total .tnum { font-size: 30px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .total .tunit { font-size: 13px; }
   .total .tcap { font-size: 12px; opacity: .72; margin-left: 6px; }
+  /* 広い幅では、合計を大きな数字の右に並べる（欄の高さを増やさず、地図の印に重ねないため） */
+  @media (min-width: 1100px) {
+    .panel.tl { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; }
+    .panel.tl .lab, .panel.tl .chips { grid-column: 1 / -1; }
+    .panel.tl .big { grid-column: 1; grid-row: 3; }
+    .panel.tl .cap { grid-column: 1; grid-row: 4; }
+    .panel.tl .total { grid-column: 2; grid-row: 3 / 5; align-self: center; display: block; margin-top: 0; padding-left: 18px; border-left: 1px solid rgba(255,255,255,.2); }
+    .panel.tl .total .tcap { display: block; margin: 4px 0 0; }
+  }
   .big .unit { font-size: 20px; font-weight: 300; margin-left: 6px; letter-spacing: 0; }
   .cap { font-size: 13px; color: var(--ink-2); }
 
