@@ -111,7 +111,7 @@
 <body>
 <div class="proto-note">画面の試作です。数字は表示の時刻までの記録で、自動では更新されません。</div>
 
-<section class="frame" id="frame" aria-label="架空の会社のサイトに届いた不正な試みの観測">
+<section class="frame" id="frame" aria-label="架空の会社のサイトで、外から弱点を探られた回数の観測">
   <div class="mapbox" id="mapbox">
     <canvas id="map" role="img" aria-label="接続元の国を示す世界地図。同じ内容を「接続元の国」の一覧で読めます。"></canvas>
     <div class="tip" id="tip"></div>
@@ -121,7 +121,7 @@
     <div class="lab">KANSOKUSHA CYBER DEFENSE LAB</div>
     <div class="chips"><span class="chip" id="kind-chip">数字はまだありません</span><span class="chip plain" id="country-chip" hidden>国の割り当ても作りものです</span><span class="chip" id="gap-chip" hidden>記録に欠けがある日です</span><span class="chip plain">架空の会社のサイトです</span></div>
     <div class="big"><span id="attempts">－</span><span class="unit">回</span></div>
-    <div class="cap">この架空の会社のサイトが、<span id="day-word">この日</span>に試された回数<span id="gap-note" hidden></span></div>
+    <div class="cap">この架空の会社のサイトで、<span id="day-word">この日</span>、弱点がないか、外から探られた回数<span id="gap-note" hidden></span></div>
     <div class="total"><span class="tnum" id="total">－</span><span class="tunit">件</span><span class="tcap">外から届いた要求の合計（見に来ただけのものを含む）</span></div>
   </div>
 
@@ -132,7 +132,7 @@
 
   <div class="panel bl">
     <div class="stats">
-      <div><div class="v"><span id="s-first">－</span><small>分</small></div><div class="k">公開から<br>最初の試行まで</div></div>
+      <div><div class="v"><span id="s-first">－</span><small>分</small></div><div class="k">公開から<br>最初に探られるまで</div></div>
       <div><div class="v"><span id="s-login">－</span><small>回</small></div><div class="k">ログインの<br>試行</div></div>
       <div><div class="v"><span id="s-left">－</span><small>回</small></div><div class="k">置き忘れの<br>ファイル探し</div></div>
     </div>
@@ -156,10 +156,10 @@
 <div class="below">
   <h3>この観測について</h3>
   <ul>
-    <li>観測のために作った架空の会社のサイトに届いた、不正な試みを記録しています。名簿の氏名・住所・連絡先もすべて架空で、実在の方の情報は入っていません。</li>
+    <li>観測のために作った架空の会社のサイトに、弱点がないか外から探しに来た要求を記録しています。数えているのは侵入の前の下調べにあたる要求で、侵入されたことを示す数ではありません。名簿の氏名・住所・連絡先もすべて架空で、実在の方の情報は入っていません。</li>
     <li>接続元の住所（IPアドレス）は載せません。乗っ取られた一般の機器である場合があり、その持ち主は加害者ではないためです。国は、上位だけを示しています。</li>
     <li>記録は遅らせて載せ、時刻は1時間単位に丸めています。相手に、こちらの記録の様子を知らせないためです。</li>
-    <li>観測できるのは、このサイトに届いた試みだけです。世の中の攻撃の全体を示すものではありません。</li>
+    <li>観測できるのは、このサイトに届いた要求だけです。世の中の攻撃の全体を示すものではありません。</li>
     <li>地図は Natural Earth の国境データをもとに作りました（Made with Natural Earth）。ごく小さな国・地域は、地図の上に表示されません。</li>
   </ul>
 </div>
