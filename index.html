@@ -129,7 +129,7 @@
     <div class="chips"><span class="chip" id="kind-chip">数字はまだありません</span><span class="chip plain" id="country-chip" hidden>国の割り当ても作りものです</span><span class="chip" id="gap-chip" hidden>記録に欠けがある日です</span><span class="chip plain">架空の会社のサイトです</span></div>
     <div class="big"><span id="attempts">－</span><span class="unit">回</span></div>
     <div class="cap"><span id="day-word">この日</span>、弱点がないか探られた回数<span id="gap-note" hidden></span></div>
-    <div class="total"><span class="tnum" id="total">－</span><span class="tunit">回</span><span class="tcap">今日、アクセスされた回数（すべて）</span></div>
+    <div class="total"><span class="tnum" id="total">－</span><span class="tunit">回</span><span class="tcap"><span id="day-word2">今日</span>、アクセスされた回数（すべて）</span></div>
   </div>
 
   <div class="panel tr">
@@ -147,9 +147,9 @@
   </div>
 
   <div class="panel bc">
-    <h2>一日の流れ（1時間ごとのアクセスの数）</h2>
+    <h2 id="hours-h">一日の流れ（1時間ごとのアクセスの数）</h2>
     <div class="hours" id="hours"></div>
-    <div class="hours-axis"><span>0時</span><span>6時</span><span>12時</span><span>18時</span><span>24時</span></div>
+    <div class="hours-axis" id="hours-axis"><span>0時</span><span>6時</span><span>12時</span><span>18時</span><span>24時</span></div>
     <div class="hours-note" id="hours-note" hidden>飛び抜けて多い時間は、グラフを途中で切って数を添えています。</div>
   </div>
 
@@ -190,11 +190,21 @@ function __start() {
   var top = [];
   if (ok) {
     var chip = KIND[S.kind];
-    if (S.kind === 'measured') chip = '実測・' + S.day + ' ' + S.updatedAt + ' までの記録';
+    // 直近24時間で数えた集計（window があるとき）は、言葉と時刻の目盛りをそれに合わせる
+    var W24 = S.window && S.window.hours === 24 && S.window.startHour >= 0 && S.window.startHour <= 23 ? S.window : null;
+    if (S.kind === 'measured') chip = '実測・' + S.day + ' ' + S.updatedAt + (W24 ? ' までの24時間' : ' までの記録');
     if (S.kind === 'replay') chip = S.day + ' の記録を再生中';
     $('kind-chip').textContent = chip;
     $('country-chip').hidden = S.kind !== 'sample';
-    $('day-word').textContent = S.kind === 'measured' ? '今日' : 'この日';
+    var dayWord = W24 ? '直近24時間で' : (S.kind === 'measured' ? '今日' : 'この日');
+    $('day-word').textContent = dayWord;
+    $('day-word2').textContent = dayWord;
+    if (W24) {
+      $('hours-h').textContent = '24時間の流れ（1時間ごとのアクセスの数）';
+      var ax = $('hours-axis').children;
+      for (var ai = 0; ai < 4; ai++) ax[ai].textContent = ((W24.startHour + ai * 6) % 24) + '時';
+      ax[4].textContent = 'いま';
+    }
     // 記録に欠けがある日は、その旨を数字のそばに出す（少なかった日と取り違えられないように）
     if (S.coverage && S.coverage.complete === false) {
       var why = { 'write-failed': '記録の保存に失敗した時間があります', 'missed-runs': '観測が止まっていた時間があります', 'near-cap': '記録できる件数の上限に近づきました' };
@@ -253,7 +263,7 @@ function __start() {
         bar.style.height = (v ? Math.max(2, (v / base) * 72) : 0) + '%';
       }
       s.appendChild(bar);
-      s.title = h + '時台　' + fmt(v) + '件';
+      s.title = (W24 ? (W24.startHour + h) % 24 : h) + '時台　' + fmt(v) + '件';
       $('hours').appendChild(s);
     });
     $('hours-note').hidden = !anyCut;
