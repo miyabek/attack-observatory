@@ -176,7 +176,7 @@ function __start() {
   var $ = function (id) { return document.getElementById(id); };
   var fmt = function (n) { return Number(n).toLocaleString('ja-JP'); };
   var KIND = { sample: '見本の数字です（作りもの）', measured: '実測', replay: '記録の再生' };
-  var CATS = [['key', 'パスワードを次々に試す'], ['nametag', '利用者の名前の一覧を見ようとする'], ['leftover', '消し忘れたファイルを探す'], ['oldparts', '弱点のある部品や入口を探す'], ['backdoor', 'リモートの仕掛けを置こうとする']];
+  var CATS = [['key', 'パスワードを次々に試す'], ['nametag', '管理者の名前の一覧を見ようとする'], ['leftover', '消し忘れたファイルを探す'], ['oldparts', '弱点のある部品や入口を探す'], ['backdoor', 'リモートの仕掛けを置こうとする']];
   var ok = S && typeof S === 'object' && KIND[S.kind] && Array.isArray(S.hourly) && S.hourly.length === 24;
   var mapOk = M && typeof M === 'object' && Array.isArray(M.dots);
 
