@@ -129,7 +129,7 @@
     <div class="chips"><span class="chip" id="kind-chip">数字はまだありません</span><span class="chip plain" id="country-chip" hidden>国の割り当ても作りものです</span><span class="chip" id="gap-chip" hidden>記録に欠けがある日です</span><span class="chip plain">架空の会社のサイトです</span></div>
     <div class="big"><span id="attempts">－</span><span class="unit">回</span></div>
     <div class="cap"><span id="day-word">この日</span>、弱点がないか探られた回数<span id="gap-note" hidden></span></div>
-    <div class="total"><span class="tnum" id="total">－</span><span class="tunit">回</span><span class="tcap"><span id="day-word2">今日</span>、アクセスされた回数（すべて）</span></div>
+    <div class="total"><span class="tnum" id="total">－</span><span class="tunit">回</span><span class="tcap" id="total-cap">今日のアクセス数</span></div>
   </div>
 
   <div class="panel tr">
@@ -196,9 +196,12 @@ function __start() {
     if (S.kind === 'replay') chip = S.day + ' の記録を再生中';
     $('kind-chip').textContent = chip;
     $('country-chip').hidden = S.kind !== 'sample';
-    var dayWord = W24 ? '直近24時間で' : (S.kind === 'measured' ? '今日' : 'この日');
+    // 「今日」と言うのは、集計の日付が今日（日本時間）のときだけ。前の日の集計を見せているときは「この日」
+    var todayJst = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    var dayWord = W24 ? '直近24時間で' : (S.kind === 'measured' && S.day === todayJst ? '今日' : 'この日');
     $('day-word').textContent = dayWord;
-    $('day-word2').textContent = dayWord;
+    // 2行めは、すべてのアクセスの数。「直近24時間のアクセス数」「今日のアクセス数」「この日のアクセス数」
+    $('total-cap').textContent = (W24 ? '直近24時間' : dayWord) + 'のアクセス数';
     if (W24) {
       $('hours-h').textContent = '24時間の流れ（1時間ごとのアクセスの数）';
       var ax = $('hours-axis').children;
