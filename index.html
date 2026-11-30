@@ -40,10 +40,10 @@
   .tr { top: 16px; right: 26px; width: min(540px, 44%); }
   .tr .rows { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); column-gap: 30px; }
   .tr .rows li { grid-template-columns: minmax(0, 1fr) 44px 40px; }
-  .bl { bottom: 58px; left: 26px; width: 330px; }
+  .bl { bottom: 58px; left: 26px; width: 372px; }
   .br { bottom: 58px; right: 26px; width: 388px; }
   #cats li { white-space: normal; line-height: 1.35; }
-  .bc { bottom: 58px; left: 382px; right: 440px; }
+  .bc { bottom: 58px; left: 424px; right: 440px; }
   .foot { position: absolute; left: 44px; right: 44px; bottom: 10px; height: 38px; display: flex; align-items: flex-end; font-size: 12px; color: var(--ink-2); line-height: 1.55; margin: 0; }
 
   .lab { font-size: 11px; letter-spacing: 0.22em; color: var(--ink-2); }
@@ -76,8 +76,8 @@
   .rows li.dim { color: var(--muted); }
   .rows li.dim .bar i { background: var(--muted); }
 
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .stats .v { font-size: 30px; font-weight: 200; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 10px 22px; }
+  .stats .v { font-size: 26px; font-weight: 200; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stats .v small { font-size: 12px; margin-left: 2px; color: var(--ink-2); }
   .stats .k { font-size: 11px; color: var(--ink-2); line-height: 1.45; }
   .recent { list-style: none; margin: 12px 0 0; padding: 8px 0 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-2); }
@@ -88,6 +88,12 @@
   .hours span { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
   .hours span i { display: block; width: 3px; background: var(--glow); opacity: 0.9; }
   .hours span:hover i { background: #fff; opacity: 1; }
+  /* 飛び抜けて多い時間：棒を途中で切って見せ、数を添える */
+  .hours span.cut { position: relative; }
+  .hours span.cut i { -webkit-mask: linear-gradient(to top, #000 0, #000 calc(100% - 15px), transparent calc(100% - 15px), transparent calc(100% - 11px), #000 calc(100% - 11px)); mask: linear-gradient(to top, #000 0, #000 calc(100% - 15px), transparent calc(100% - 15px), transparent calc(100% - 11px), #000 calc(100% - 11px)); }
+  .hours span.cut b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 2px; font-size: 11px; font-weight: 400; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .hours-note { font-size: 10.5px; color: var(--ink-2); margin-top: 4px; }
+  .hours-note[hidden] { display: none; }
   .hours-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); margin-top: 3px; }
 
   .below { max-width: 880px; margin: 0 auto; padding: 26px 22px 48px; color: var(--ink-2); font-size: 14px; }
@@ -134,8 +140,8 @@
   <div class="panel bl">
     <div class="stats">
       <div><div class="v"><span id="s-first">－</span><small>分</small></div><div class="k">公開から<br>最初に探られるまで</div></div>
-      <div><div class="v"><span id="s-login">－</span><small>回</small></div><div class="k">ログインの<br>試行</div></div>
-      <div><div class="v"><span id="s-left">－</span><small>回</small></div><div class="k">置き忘れの<br>ファイル探し</div></div>
+      <div><div class="v"><span id="s-login">－</span><small>回</small></div><div class="k">パスワードの<br>試行</div></div>
+      <div><div class="v"><span id="s-left">－</span><small>回</small></div><div class="k">消し忘れた<br>ファイル探し</div></div>
     </div>
     <ul class="recent" id="recent"></ul>
   </div>
@@ -144,6 +150,7 @@
     <h2>一日の流れ（1時間ごとのアクセスの数）</h2>
     <div class="hours" id="hours"></div>
     <div class="hours-axis"><span>0時</span><span>6時</span><span>12時</span><span>18時</span><span>24時</span></div>
+    <div class="hours-note" id="hours-note" hidden>飛び抜けて多い時間は、棒を途中で切って数を添えています。</div>
   </div>
 
   <div class="panel br">
@@ -228,14 +235,28 @@ function __start() {
     var kmax = Math.max.apply(null, CATS.map(function (c) { return S.categories[c[0]] || 0; }).concat([1]));
     CATS.forEach(function (c) { row($('cats'), c[1], S.categories[c[0]] || 0, kmax, false); });
 
-    var hmax = Math.max.apply(null, S.hourly.concat([1]));
+    // 飛び抜けて多い時間（次に多い時間の4倍を超える）は、棒を途中で切って数を添える。ほかの時間の棒が見えなくなるのを防ぐ。
+    var sorted = S.hourly.slice().sort(function (a, b) { return b - a; });
+    var base = 1, cutAbove = Infinity;
+    for (var si = 0; si < sorted.length; si++) {
+      var nextv = sorted[si + 1] || 0;
+      if (si < 3 && nextv > 0 && sorted[si] > nextv * 4) continue;
+      base = Math.max(sorted[si], 1); if (si > 0) cutAbove = base; break;
+    }
+    var anyCut = false;
     S.hourly.forEach(function (v, h) {
       var s = document.createElement('span'), bar = document.createElement('i');
-      bar.style.height = (v ? Math.max(2, (v / hmax) * 100) : 0) + '%';
+      if (v > cutAbove) {
+        s.className = 'cut'; bar.style.height = '100%'; anyCut = true;
+        var lab = document.createElement('b'); lab.textContent = fmt(v); s.appendChild(lab);
+      } else {
+        bar.style.height = (v ? Math.max(2, (v / base) * 72) : 0) + '%';
+      }
       s.appendChild(bar);
       s.title = h + '時台　' + fmt(v) + '件';
       $('hours').appendChild(s);
     });
+    $('hours-note').hidden = !anyCut;
     S.recent.slice(0, 3).forEach(function (e) {
       var li = document.createElement('li');
       var t = document.createElement('time'); t.textContent = e.time;
